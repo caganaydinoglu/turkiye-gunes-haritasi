@@ -1,0 +1,87 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+    --paper-bg: #F5F1E8;
+    --paper-surface: #FCFBF7;
+    --paper-muted: #EBE5D8;
+    --ink-primary: #1C2321;
+    --ink-secondary: #4C5652;
+    --ink-muted: #767E79;
+    --border-hairline: #D8D0C1;
+    --sea-deep: #D8E4E8;
+    --sea-shallow: #E6EFF1;
+    --accent-solar: #1B6B45;
+    --accent-solar-hover: #145335;
+  }
+
+  :root.dark {
+    --paper-bg: #111615;
+    --paper-surface: #181F1D;
+    --paper-muted: #222B28;
+    --ink-primary: #ECE9E0;
+    --ink-secondary: #A9B2AD;
+    --ink-muted: #7B8580;
+    --border-hairline: #2E3834;
+    --sea-deep: #0F1D24;
+    --sea-shallow: #162832;
+    --accent-solar: #4CD38A;
+    --accent-solar-hover: #37B873;
+  }
+
+  html, body, #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--paper-bg);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Custom thin scrollbars matching cartographic parchment */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #CEC5B4;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B5AA96;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #36413C;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #4A5751;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
