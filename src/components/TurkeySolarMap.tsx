@@ -160,6 +160,7 @@ export function TurkeySolarMap({
   const hoveredIdRef = useRef<string | null>(null);
   const pointerPosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
   const dragStateRef = useRef<{
     active: boolean;
     startX: number;
@@ -471,14 +472,13 @@ export function TurkeySolarMap({
     return [(clientX - rect.left - offsetX) / fitScale, (clientY - rect.top - offsetY) / fitScale];
   }, []);
 
-  const handleWheel = useCallback(
-    (e: React.WheelEvent<SVGSVGElement>) => {
-      e.preventDefault();
+  // Multiply the zoom level while keeping the point under the cursor fixed
+  const zoomAt = useCallback(
+    (clientX: number, clientY: number, factor: number) => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-      const pt = clientToSvgPoint(e.clientX, e.clientY);
+      const pt = clientToSvgPoint(clientX, clientY);
       if (!pt) return;
       const cur = transformRef.current;
-      const factor = e.deltaY < 0 ? 1.16 : 1 / 1.16;
       const nextK = Math.max(1, Math.min(12, cur.k * factor));
       const ratio = nextK / cur.k;
       const next = clampTransform(pt[0] - (pt[0] - cur.x) * ratio, pt[1] - (pt[1] - cur.y) * ratio, nextK);
@@ -488,8 +488,56 @@ export function TurkeySolarMap({
     [clientToSvgPoint, clampTransform, applyTransformDom, syncLod]
   );
 
+  // Native non-passive listeners: React's onWheel cannot preventDefault, and Safari
+  // reports trackpad pinch as gesture events. Without these the whole page zooms.
+  useEffect(() => {
+    const el = svgRef.current?.parentElement;
+    if (!el) return;
+    let lastScale = 1;
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const delta = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+      // ctrlKey marks a trackpad pinch in Chrome, Edge and Firefox (small deltas)
+      const speed = e.ctrlKey ? 0.01 : 0.0015;
+      zoomAt(e.clientX, e.clientY, Math.exp(-Math.max(-100, Math.min(100, delta)) * speed));
+    };
+    const onGestureStart = (e: Event) => {
+      e.preventDefault();
+      lastScale = 1;
+    };
+    const onGestureChange = (e: Event) => {
+      e.preventDefault();
+      // Touch screens are handled by the pointer events below
+      if (pointersRef.current.size > 0) return;
+      const g = e as Event & { scale: number; clientX: number; clientY: number };
+      zoomAt(g.clientX, g.clientY, g.scale / lastScale);
+      lastScale = g.scale;
+    };
+
+    el.addEventListener('wheel', onWheel, { passive: false });
+    el.addEventListener('gesturestart', onGestureStart, { passive: false });
+    el.addEventListener('gesturechange', onGestureChange, { passive: false });
+    return () => {
+      el.removeEventListener('wheel', onWheel);
+      el.removeEventListener('gesturestart', onGestureStart);
+      el.removeEventListener('gesturechange', onGestureChange);
+    };
+  }, [zoomAt]);
+
   const handlePointerDown = useCallback((e: React.PointerEvent<SVGSVGElement>) => {
     if (e.button !== 0) return;
+    if (e.pointerType === 'touch') {
+      // A new primary touch means no other finger is down; drop stale entries
+      if (e.isPrimary) pointersRef.current.clear();
+      pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointersRef.current.size > 1) {
+        // Second finger: stop dragging and make sure no click fires
+        dragStateRef.current.active = false;
+        dragStateRef.current.moved = true;
+        return;
+      }
+    }
     if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     dragStateRef.current = {
       active: true,
@@ -524,6 +572,22 @@ export function TurkeySolarMap({
         }
       }
 
+      const pointers = pointersRef.current;
+      const prev = pointers.get(e.pointerId);
+      if (prev) {
+        const before = Array.from(pointers.values());
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 2) {
+          const after = Array.from(pointers.values());
+          const dist = (p: typeof after) => Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+          const d0 = dist(before);
+          if (d0 > 0) {
+            zoomAt((after[0].x + after[1].x) / 2, (after[0].y + after[1].y) / 2, dist(after) / d0);
+          }
+          return;
+        }
+      }
+
       const ds = dragStateRef.current;
       if (!ds.active) return;
 
@@ -543,11 +607,12 @@ export function TurkeySolarMap({
       const next = clampTransform(ds.origTx + dx / fitScale, ds.origTy + dy / fitScale, transformRef.current.k);
       applyTransformDom(next);
     },
-    [clientToSvgPoint, clampTransform, applyTransformDom, projection]
+    [clientToSvgPoint, clampTransform, applyTransformDom, projection, zoomAt]
   );
 
   const handlePointerUp = useCallback(
     (e: React.PointerEvent<SVGSVGElement>) => {
+      pointersRef.current.delete(e.pointerId);
       if (dragStateRef.current.active) {
         const wasMoved = dragStateRef.current.moved;
         dragStateRef.current.active = false;
@@ -698,10 +763,10 @@ export function TurkeySolarMap({
         viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
         preserveAspectRatio="xMidYMid meet"
         className="w-full h-full cursor-grab active:cursor-grabbing touch-none"
-        onWheel={handleWheel}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
         onDoubleClick={(e) => {
           const pt = clientToSvgPoint(e.clientX, e.clientY);
           if (!pt) return;
