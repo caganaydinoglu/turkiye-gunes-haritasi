@@ -162,8 +162,8 @@ export default function App() {
             </div>
             <div className="text-xs font-mono-tabular text-[#59635E] dark:text-[#9CA5A0]">
               {lang === 'tr'
-                ? '81 il, 934 ilçe ve topoğrafya katmanları hazırlanıyor...'
-                : 'Loading 81 provinces, 934 districts and topographic layers...'}
+                ? '81 il, 979 ilçe ve topoğrafya katmanları hazırlanıyor...'
+                : 'Loading 81 provinces, 979 districts and topographic layers...'}
             </div>
           </div>
         </div>

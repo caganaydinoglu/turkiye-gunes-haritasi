@@ -11,7 +11,7 @@ export function MethodologyView({ t, lang }: MethodologyViewProps) {
       ? [
           {
             title: '01. Güneş Işınımı ve Özgül Verim (GHI & PVOUT)',
-            body: 'Her il ve ilçe için yıllık Global Yatay Işınım (GHI, kWh/m²/yıl) ve yıllık güneşlenme süresi; Türkiye’nin 7 coğrafi bölgesi ile Kuzey Kıbrıs’taki ~55 referans meteorolojik istasyon verisi üzerinden mesafe ağırlıklı (IDW) enterpolasyonla hesaplanır. Yüksek rakımlı yaylalarda (ör. Elmalı, Korkuteli, Van, Kayseri) serin ortam havası panel hücre sıcaklığını düşürerek +3,2% özgül verim avantajı sağlar; çok sıcak kıyı ovalarında ise ısınma kaybı nedeniyle −3,2% düzeltme uygulanır.',
+            body: 'Her il ve ilçe için yıllık Global Yatay Işınım (GHI, kWh/m²/yıl) ve yıllık güneşlenme süresi, Türkiye ve Kuzey Kıbrıs genelindeki 66 referans noktasına ait yaklaşık değerlerden mesafe ağırlıklı (IDW) enterpolasyonla hesaplanır. Yüksek rakımlı yaylalarda (ör. Elmalı, Korkuteli, Van, Kayseri) serin ortam havası panel hücre sıcaklığını düşürerek +3,2% özgül verim avantajı sağlar; çok sıcak kıyı ovalarında ise ısınma kaybı nedeniyle −3,2% düzeltme uygulanır.',
           },
           {
             title: '02. Topoğrafya, Eğim ve Dağlık Arazi Kısıtları',
@@ -29,7 +29,7 @@ export function MethodologyView({ t, lang }: MethodologyViewProps) {
       : [
           {
             title: '01. Solar Irradiation & Specific PV Yield (GHI & PVOUT)',
-            body: 'Annual Global Horizontal Irradiation (GHI, kWh/m²/year) and sunshine duration are spatially interpolated (IDW) from ~55 meteorological reference stations across Turkey’s 7 regions and Northern Cyprus. High-altitude plateaus (>900 m) gain +3.2% specific yield from cooler air, whereas hot low-elevation southern plains incur a −3.2% thermal derating adjustment.',
+            body: 'Annual Global Horizontal Irradiation (GHI, kWh/m²/year) and sunshine duration are spatially interpolated (IDW) from approximate values at 66 reference points across Turkey and Northern Cyprus. High-altitude plateaus (>900 m) gain +3.2% specific yield from cooler air, whereas hot low-elevation southern plains incur a −3.2% thermal derating adjustment.',
           },
           {
             title: '02. Topography, Terrain Slope & Mountain Barriers',
@@ -189,10 +189,19 @@ export function MethodologyView({ t, lang }: MethodologyViewProps) {
           </div>
         </section>
 
+        <p className="text-xs text-[#59635E] dark:text-[#9CA5A0]">
+          {lang === 'tr' ? 'İl ve ilçe sınırları: ' : 'Province and district boundaries: '}
+          <a href="https://www.geoboundaries.org" target="_blank" rel="noopener noreferrer" className="underline">
+            geoBoundaries
+          </a>
+          {', © OpenStreetMap '}
+          {lang === 'tr' ? 'katkıcıları' : 'contributors'} (ODbL, CC BY-SA 2.0).
+        </p>
+
         <div className="bg-[#1C2321] dark:bg-[#181F1D] dark:border dark:border-[#2E3834] text-[#FCFBF7] rounded p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <img
-              src="/assets/aistudio/transparent_white_logo_72bdfb0c.png"
+              src={`${import.meta.env.BASE_URL}assets/brand/transparent_white_logo_72bdfb0c.png`}
               alt="Logo"
               className="h-10 w-10 object-contain shrink-0"
             />

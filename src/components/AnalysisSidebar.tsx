@@ -728,7 +728,7 @@ export function AnalysisSidebar({
       <footer className="shrink-0 bg-[#1C2321] text-[#FCFBF7] px-4 py-2.5 border-t border-[#2E3632] flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <img
-            src="/assets/aistudio/transparent_white_logo_72bdfb0c.png"
+            src={`${import.meta.env.BASE_URL}assets/brand/transparent_white_logo_72bdfb0c.png`}
             alt="Logo"
             className="h-7 w-7 object-contain shrink-0"
           />

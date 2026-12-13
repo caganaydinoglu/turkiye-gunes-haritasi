@@ -499,7 +499,6 @@ export function TurkeySolarMap({
       origTy: transformRef.current.y,
       moved: false,
     };
-    (e.currentTarget as Element).setPointerCapture(e.pointerId);
   }, []);
 
   const handlePointerMove = useCallback(
@@ -531,6 +530,9 @@ export function TurkeySolarMap({
       const dx = e.clientX - ds.startX;
       const dy = e.clientY - ds.startY;
       if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+        // Capture only once a real drag starts; capturing on pointer down
+        // would swallow clicks on provinces and districts.
+        if (!ds.moved) e.currentTarget.setPointerCapture(e.pointerId);
         ds.moved = true;
       }
       if (!ds.moved) return;

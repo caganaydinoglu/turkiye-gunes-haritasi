@@ -50,8 +50,8 @@ export function TopBar({
         <img
           src={
             isDark
-              ? '/assets/aistudio/transparent_white_logo_72bdfb0c.png'
-              : '/assets/aistudio/transparent_black_logo_9a884eb0.png'
+              ? `${import.meta.env.BASE_URL}assets/brand/transparent_white_logo_72bdfb0c.png`
+              : `${import.meta.env.BASE_URL}assets/brand/transparent_black_logo_9a884eb0.png`
           }
           alt="Logo"
           className="h-9 w-9 object-contain shrink-0"

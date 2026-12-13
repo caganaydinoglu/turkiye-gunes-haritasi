@@ -65,7 +65,7 @@ export const REGION_NAMES: Record<GeoRegionKey, { tr: string; en: string }> = {
   northernCyprus: { tr: 'Kuzey Kıbrıs', en: 'Northern Cyprus' },
 };
 
-// Real meteorological anchor stations across Turkey & Northern Cyprus (GHI kWh/m2/yr, elevation m, cloudiness)
+// Approximate reference points across Turkey & Northern Cyprus (GHI kWh/m2/yr, elevation m, cloudiness)
 interface WeatherAnchor {
   lon: number;
   lat: number;
@@ -186,7 +186,8 @@ const PROV_REGION_MAP: Record<string, GeoRegionKey> = {
   '81': 'blackSea', 'NCY': 'northernCyprus',
 };
 
-// Notable district-level real-world geographic overrides (slope, biome, ghiDelta)
+// Manual district adjustments (slope, biome, ghiDelta), keyed by province id + district name
+// so that same-named districts (e.g. Ereğli in Konya and Zonguldak) do not collide.
 interface DistrictOverride {
   ghiDelta?: number;
   slope?: number;
@@ -196,49 +197,48 @@ interface DistrictOverride {
 
 const DISTRICT_OVERRIDES: Record<string, DistrictOverride> = {
   // Konya: Karapınar / Ereğli flat sun-bowl vs Taşkent / Hadim steep Taurus mountains
-  'karapınar': { ghiDelta: 15, slope: 1.1, biome: 'steppe', elev: 995 },
-  'ereğli': { ghiDelta: 10, slope: 1.6, biome: 'steppe', elev: 1045 },
-  'emirgazi': { ghiDelta: 15, slope: 1.5, biome: 'steppe', elev: 1080 },
-  'cihanbeyli': { ghiDelta: 15, slope: 1.3, biome: 'steppe', elev: 960 },
-  'taşkent': { ghiDelta: -40, slope: 16.5, biome: 'medMaquis', elev: 1580 },
-  'hadim': { ghiDelta: -35, slope: 15.2, biome: 'medMaquis', elev: 1520 },
-  'derebucak': { ghiDelta: -45, slope: 14.8, biome: 'medMaquis', elev: 1340 },
+  '42:karapınar': { ghiDelta: 15, slope: 1.1, biome: 'steppe', elev: 995 },
+  '42:ereğli': { ghiDelta: 10, slope: 1.6, biome: 'steppe', elev: 1045 },
+  '42:emirgazi': { ghiDelta: 15, slope: 1.5, biome: 'steppe', elev: 1080 },
+  '42:cihanbeyli': { ghiDelta: 15, slope: 1.3, biome: 'steppe', elev: 960 },
+  '42:taşkent': { ghiDelta: -40, slope: 16.5, biome: 'medMaquis', elev: 1580 },
+  '42:hadim': { ghiDelta: -35, slope: 15.2, biome: 'medMaquis', elev: 1520 },
+  '42:derebucak': { ghiDelta: -45, slope: 14.8, biome: 'medMaquis', elev: 1340 },
   // Antalya: Korkuteli / Elmalı high upland plateaus vs steep forested Alanya / Kemer
-  'korkuteli': { ghiDelta: 5, slope: 2.8, biome: 'steppe', elev: 1020 },
-  'elmalı': { ghiDelta: 10, slope: 2.5, biome: 'steppe', elev: 1090 },
-  'kemer': { ghiDelta: -35, slope: 16.2, biome: 'medMaquis', elev: 420 },
-  'alanya': { ghiDelta: -15, slope: 13.8, biome: 'medMaquis', elev: 510 },
+  '07:korkuteli': { ghiDelta: 5, slope: 2.8, biome: 'steppe', elev: 1020 },
+  '07:elmalı': { ghiDelta: 10, slope: 2.5, biome: 'steppe', elev: 1090 },
+  '07:kemer': { ghiDelta: -35, slope: 16.2, biome: 'medMaquis', elev: 420 },
+  '07:alanya': { ghiDelta: -15, slope: 13.8, biome: 'medMaquis', elev: 510 },
   // Niğde Bor & Kayseri İncesu solar basins
-  'bor': { ghiDelta: 30, slope: 1.7, biome: 'steppe', elev: 1120 },
-  'incesu': { ghiDelta: 25, slope: 2.2, biome: 'steppe', elev: 1085 },
+  '51:bor': { ghiDelta: 30, slope: 1.7, biome: 'steppe', elev: 1120 },
+  '38:incesu': { ghiDelta: 25, slope: 2.2, biome: 'steppe', elev: 1085 },
   // İstanbul Silivri / Çatalca vs dense/hilly Bosphorus
-  'silivri': { ghiDelta: 15, slope: 2.2, biome: 'steppe', elev: 75 },
-  'çatalca': { ghiDelta: 15, slope: 4.5, biome: 'blackSeaForest', elev: 150 },
-  'sarıyer': { ghiDelta: -45, slope: 10.5, biome: 'blackSeaForest', elev: 140 },
-  'beykoz': { ghiDelta: -45, slope: 11.2, biome: 'blackSeaForest', elev: 160 },
+  '34:silivri': { ghiDelta: 15, slope: 2.2, biome: 'steppe', elev: 75 },
+  '34:çatalca': { ghiDelta: 15, slope: 4.5, biome: 'blackSeaForest', elev: 150 },
+  '34:sarıyer': { ghiDelta: -45, slope: 10.5, biome: 'blackSeaForest', elev: 140 },
+  '34:beykoz': { ghiDelta: -45, slope: 11.2, biome: 'blackSeaForest', elev: 160 },
   // Şanlıurfa Viranşehir / Ceylanpınar / Suruç flat plains
-  'viranşehir': { ghiDelta: 15, slope: 1.2, biome: 'semiAridPlain', elev: 560 },
-  'ceylanpınar': { ghiDelta: 20, slope: 0.9, biome: 'semiAridPlain', elev: 390 },
-  'suruç': { ghiDelta: 15, slope: 1.3, biome: 'semiAridPlain', elev: 500 },
+  '63:viranşehir': { ghiDelta: 15, slope: 1.2, biome: 'semiAridPlain', elev: 560 },
+  '63:ceylanpınar': { ghiDelta: 20, slope: 0.9, biome: 'semiAridPlain', elev: 390 },
+  '63:suruç': { ghiDelta: 15, slope: 1.3, biome: 'semiAridPlain', elev: 500 },
   // Van Erciş / Özalp vs steep Çatak / Bahçesaray
-  'erciş': { ghiDelta: 25, slope: 3.1, biome: 'steppe', elev: 1750 },
-  'özalp': { ghiDelta: 20, slope: 3.8, biome: 'steppe', elev: 1980 },
-  'çatak': { ghiDelta: -55, slope: 19.5, biome: 'alpine', elev: 2150 },
-  'bahçesaray': { ghiDelta: -60, slope: 21.0, biome: 'alpine', elev: 2240 },
+  '65:erciş': { ghiDelta: 25, slope: 3.1, biome: 'steppe', elev: 1750 },
+  '65:özalp': { ghiDelta: 20, slope: 3.8, biome: 'steppe', elev: 1980 },
+  '65:çatak': { ghiDelta: -55, slope: 19.5, biome: 'alpine', elev: 2150 },
+  '65:bahçesaray': { ghiDelta: -60, slope: 21.0, biome: 'alpine', elev: 2240 },
   // Black Sea steep vs sheltered valleys
-  'çamlıhemşin': { ghiDelta: -65, slope: 23.5, biome: 'blackSeaForest', elev: 1450 },
-  'ayder': { ghiDelta: -65, slope: 23.0, biome: 'blackSeaForest', elev: 1450 },
-  'ikizdere': { ghiDelta: -55, slope: 22.0, biome: 'blackSeaForest', elev: 1380 },
-  'tosya': { ghiDelta: 30, slope: 6.5, biome: 'steppe', elev: 850 },
-  'merzifon': { ghiDelta: 45, slope: 3.2, biome: 'steppe', elev: 740 },
-  'suluova': { ghiDelta: 40, slope: 2.4, biome: 'steppe', elev: 510 },
+  '53:çamlıhemşin': { ghiDelta: -65, slope: 23.5, biome: 'blackSeaForest', elev: 1450 },
+  '53:ikizdere': { ghiDelta: -55, slope: 22.0, biome: 'blackSeaForest', elev: 1380 },
+  '37:tosya': { ghiDelta: 30, slope: 6.5, biome: 'steppe', elev: 850 },
+  '05:merzifon': { ghiDelta: 45, slope: 3.2, biome: 'steppe', elev: 740 },
+  '05:suluova': { ghiDelta: 40, slope: 2.4, biome: 'steppe', elev: 510 },
   // Northern Cyprus districts
-  'lefkoşa': { ghiDelta: 20, slope: 1.5, biome: 'mesaryaPlain', elev: 140 },
-  'gazimağusa': { ghiDelta: 25, slope: 1.3, biome: 'mesaryaPlain', elev: 35 },
-  'güzelyurt': { ghiDelta: 15, slope: 1.8, biome: 'mesaryaPlain', elev: 70 },
-  'iskele': { ghiDelta: 10, slope: 3.2, biome: 'mesaryaPlain', elev: 85 },
-  'girne': { ghiDelta: -35, slope: 12.2, biome: 'medMaquis', elev: 340 },
-  'lefke': { ghiDelta: -10, slope: 7.4, biome: 'medMaquis', elev: 210 },
+  'NCY:lefkoşa': { ghiDelta: 20, slope: 1.5, biome: 'mesaryaPlain', elev: 140 },
+  'NCY:gazimağusa': { ghiDelta: 25, slope: 1.3, biome: 'mesaryaPlain', elev: 35 },
+  'NCY:güzelyurt': { ghiDelta: 15, slope: 1.8, biome: 'mesaryaPlain', elev: 70 },
+  'NCY:iskele': { ghiDelta: 10, slope: 3.2, biome: 'mesaryaPlain', elev: 85 },
+  'NCY:girne': { ghiDelta: -35, slope: 12.2, biome: 'medMaquis', elev: 340 },
+  'NCY:lefke': { ghiDelta: -10, slope: 7.4, biome: 'medMaquis', elev: 210 },
 };
 
 function hashSeed(str: string): number {
@@ -278,7 +278,7 @@ export function analyzeLocation(params: {
   const isNorthernCyprus = provinceId === 'NCY';
   const regionKey: GeoRegionKey = PROV_REGION_MAP[provinceId] || 'centralAnatolia';
 
-  // Inverse-Distance Weighting across real meteorological anchors
+  // Inverse-Distance Weighting across the reference points
   let wSum = 0;
   let ghiSum = 0;
   let sunSum = 0;
@@ -314,7 +314,7 @@ export function analyzeLocation(params: {
 
   // Apply real-world notable district overrides
   const lowerName = name.toLocaleLowerCase('tr-TR');
-  const ov = DISTRICT_OVERRIDES[lowerName];
+  const ov = DISTRICT_OVERRIDES[`${provinceId}:${lowerName}`];
   if (ov) {
     if (ov.ghiDelta !== undefined) ghi += ov.ghiDelta;
     if (ov.slope !== undefined) slopeDeg = ov.slope;

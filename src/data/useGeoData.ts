@@ -47,10 +47,10 @@ export function useGeoData() {
     async function load() {
       try {
         const [provRes, distRes, neighRes, physRes] = await Promise.all([
-          fetch('/data/provinces.json'),
-          fetch('/data/districts.json'),
-          fetch('/data/neighbors.json'),
-          fetch('/data/physical.json'),
+          fetch(`${import.meta.env.BASE_URL}data/provinces.json`),
+          fetch(`${import.meta.env.BASE_URL}data/districts.json`),
+          fetch(`${import.meta.env.BASE_URL}data/neighbors.json`),
+          fetch(`${import.meta.env.BASE_URL}data/physical.json`),
         ]);
         if (!provRes.ok || !distRes.ok || !neighRes.ok || !physRes.ok) {
           throw new Error('Failed to load cartographic datasets');

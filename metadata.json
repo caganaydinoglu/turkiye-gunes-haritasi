@@ -1,6 +1,0 @@
-{
-  "name": "Türkiye Güneş Atlası",
-  "description": "Türkiye ve Kuzey Kıbrıs il ve ilçe bazlı güneş enerjisi santrali (GES) uygunluk, topoğrafya ve fizibilite atlası.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
