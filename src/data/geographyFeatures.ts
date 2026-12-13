@@ -46,7 +46,7 @@ export interface ExtraRiver {
   coords: [number, number][];
 }
 
-// Major real mountain ridges of Turkey & Northern Cyprus (coordinates in WGS84 [lon, lat])
+// Major real mountain ridges of Turkiye & Northern Cyprus (coordinates in WGS84 [lon, lat])
 export const MOUNTAIN_RIDGES: MountainRidge[] = [
   {
     id: 'ridge-kackar',
@@ -263,7 +263,7 @@ export const ANATOLIAN_PEAKS: PeakMarker[] = [
   { id: 'pk-selvili', nameTr: 'Selvili Tepe', nameEn: 'Selvili Tepe', elevation: 1023, lon: 33.164, lat: 35.318, minZoom: 1.8 },
 ];
 
-// Real biome/vegetation regions across Turkey & Northern Cyprus
+// Real biome/vegetation regions across Turkiye & Northern Cyprus
 export const VEGETATION_ZONES: VegetationZone[] = [
   {
     id: 'veg-blacksea-east',

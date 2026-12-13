@@ -65,7 +65,7 @@ export const REGION_NAMES: Record<GeoRegionKey, { tr: string; en: string }> = {
   northernCyprus: { tr: 'Kuzey Kıbrıs', en: 'Northern Cyprus' },
 };
 
-// Approximate reference points across Turkey & Northern Cyprus (GHI kWh/m2/yr, elevation m, cloudiness)
+// Approximate reference points across Turkiye & Northern Cyprus (GHI kWh/m2/yr, elevation m, cloudiness)
 interface WeatherAnchor {
   lon: number;
   lat: number;

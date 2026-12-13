@@ -1,4 +1,4 @@
-# Türkiye Güneş Atlası / Turkey Solar Atlas
+# Türkiye Güneş Atlası / Turkiye Solar Atlas
 
 [Türkçe](#türkçe) | [English](#english)
 
@@ -57,7 +57,7 @@ bun run build    # üretim çıktısı: dist/
 
 ## English
 
-A web app that compares solar power plant (PV) suitability on a map, by province and district, for Turkey and Northern Cyprus.
+A web app that compares solar power plant (PV) suitability on a map, by province and district, for Turkiye and Northern Cyprus.
 
 > **This is a screening tool.** Values come from a simplified model and do not replace measurements or a feasibility study.
 

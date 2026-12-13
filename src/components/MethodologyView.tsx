@@ -29,7 +29,7 @@ export function MethodologyView({ t, lang }: MethodologyViewProps) {
       : [
           {
             title: '01. Solar Irradiation & Specific PV Yield (GHI & PVOUT)',
-            body: 'Annual Global Horizontal Irradiation (GHI, kWh/m²/year) and sunshine duration are spatially interpolated (IDW) from approximate values at 66 reference points across Turkey and Northern Cyprus. High-altitude plateaus (>900 m) gain +3.2% specific yield from cooler air, whereas hot low-elevation southern plains incur a −3.2% thermal derating adjustment.',
+            body: 'Annual Global Horizontal Irradiation (GHI, kWh/m²/year) and sunshine duration are spatially interpolated (IDW) from approximate values at 66 reference points across Turkiye and Northern Cyprus. High-altitude plateaus (>900 m) gain +3.2% specific yield from cooler air, whereas hot low-elevation southern plains incur a −3.2% thermal derating adjustment.',
           },
           {
             title: '02. Topography, Terrain Slope & Mountain Barriers',

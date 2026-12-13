@@ -170,7 +170,7 @@ export function TurkeySolarMap({
     moved: boolean;
   }>({ active: false, startX: 0, startY: 0, origTx: 0, origTy: 0, moved: false });
 
-  // Mercator projection fitted cleanly to Turkey + Northern Cyprus
+  // Mercator projection fitted cleanly to Turkiye + Northern Cyprus
   const { projection, pathGen } = useMemo(() => {
     const fc = {
       type: 'FeatureCollection' as const,

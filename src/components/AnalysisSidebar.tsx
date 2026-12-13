@@ -737,7 +737,7 @@ export function AnalysisSidebar({
               Çağan Aydınoğlu
             </div>
             <div className="text-[10px] text-[#AEB6B2] truncate">
-              {lang === 'tr' ? 'Türkiye Güneş Atlası' : 'Turkey Solar Atlas'}
+              {lang === 'tr' ? 'Türkiye Güneş Atlası' : 'Turkiye Solar Atlas'}
             </div>
           </div>
         </div>

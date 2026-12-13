@@ -54,7 +54,7 @@ export default function App() {
     document.title =
       lang === 'tr'
         ? 'Türkiye Güneş Atlası — İl ve İlçe Bazlı GES Fizibilite Haritası'
-        : 'Turkey Solar Atlas — Province & District Solar Feasibility Map';
+        : 'Turkiye Solar Atlas — Province & District Solar Feasibility Map';
   }, [lang]);
 
   useEffect(() => {
