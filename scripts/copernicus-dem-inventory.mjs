@@ -118,7 +118,7 @@ async function main() {
   const report = {
     catalogue: CATALOGUE_URL,
     queriedAt: new Date().toISOString(),
-    queryScope: "CCM collection; datasetFull exact match; product metadata only",
+    queryScope: "CCM collection; productType exact match plus coarse Turkey bounding polygon; product metadata only",
     turkeyBbox: TURKEY_BBOX,
     downloadsPerformed: false,
     datasets,
