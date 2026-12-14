@@ -37,6 +37,18 @@ describe("Copernicus DEM catalogue inventory", () => {
     expect(intersectsBbox(null)).toBe(false);
   });
 
+  test("separates catalogue records from unique spatial footprints", () => {
+    const footprint = { type: "Polygon", coordinates: [[[32, 39], [33, 39], [33, 40], [32, 40], [32, 39]]] };
+    const result = summarizeProducts("COP-DEM_GLO-90-DTED", [
+      { Id: "a", Name: "first-copy", GeoFootprint: footprint },
+      { Id: "b", Name: "second-copy", GeoFootprint: footprint },
+    ]);
+    expect(result.catalogueProductCount).toBe(2);
+    expect(result.turkeyBboxProductRecordCount).toBe(2);
+    expect(result.uniqueTurkeyBboxFootprintCount).toBe(1);
+    expect(result.duplicateFootprintRecordCount).toBe(1);
+  });
+
   test("retains provenance metadata and filters Turkey bbox candidates", () => {
     const result = summarizeProducts("COP-DEM_GLO-90-DTED", [
       { Id: "a", Name: "tile-a", S3Path: "/eodata/a", Checksum: "abc", GeoFootprint: { type: "Polygon", coordinates: [[[30, 36], [31, 36], [31, 37], [30, 37], [30, 36]]] } },
@@ -44,7 +56,9 @@ describe("Copernicus DEM catalogue inventory", () => {
       { Id: "c", Name: "tile-c" },
     ]);
     expect(result.catalogueProductCount).toBe(3);
-    expect(result.turkeyBboxCandidateCount).toBe(1);
+    expect(result.turkeyBboxProductRecordCount).toBe(1);
+    expect(result.uniqueTurkeyBboxFootprintCount).toBe(1);
+    expect(result.duplicateFootprintRecordCount).toBe(0);
     expect(result.missingFootprintCount).toBe(1);
     expect(result.candidates[0].checksum).toBe("abc");
     expect(result.candidates[0].s3Path).toBe("/eodata/a");
