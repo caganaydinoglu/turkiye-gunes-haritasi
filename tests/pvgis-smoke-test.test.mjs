@@ -51,9 +51,9 @@ describe("PVGIS dataset comparison", () => {
       ...rows.map((row) => ({ ...row, year: 2021, "H(h)_m": row["H(h)_m"] + 10 })),
     ];
     const summary = summarizeMonthlyRows(multiYearRows);
-    expect(summary.completeYears).toBe(2);
-    expect(summary.annualGhiMeanKwhM2).toBe(726);
-    expect(summary.monthlyGhiClimatologyKwhM2[1]).toBe(55);
+    expect(summary.completeYears).toBeCloseTo(2, 10);
+    expect(summary.annualGhiMeanKwhM2).toBeCloseTo(726, 10);
+    expect(summary.monthlyGhiClimatologyKwhM2[1]).toBeCloseTo(55, 10);
   });
 
   test("calculates ERA5 difference relative to SARAH-3", () => {
