@@ -6,9 +6,11 @@ describe("Copernicus DEM catalogue inventory", () => {
     const url = buildCatalogueUrl("COP-DEM_GLO-90-DTED");
     expect(url.hostname).toBe("catalogue.dataspace.copernicus.eu");
     expect(url.searchParams.get("$filter")).toContain("Collection/Name eq 'CCM'");
-    expect(url.searchParams.get("$filter")).toContain("COP-DEM_GLO-90-DTED");
+    expect(url.searchParams.get("$filter")).toContain("SAR_DTE_90_61F6");
+    expect(url.searchParams.get("$filter")).toContain("Name eq 'productType'");
     expect(url.searchParams.get("$filter")).toContain("OData.CSC.Intersects");
     expect(url.searchParams.get("$filter")).toContain("POLYGON((25 35,45 35,45 43,25 43,25 35))");
+    expect(() => buildCatalogueUrl("NOT-A-DEM-DATASET")).toThrow("Unsupported Copernicus DEM dataset");
     expect(url.searchParams.get("$select")).toContain("GeoFootprint");
   });
 
