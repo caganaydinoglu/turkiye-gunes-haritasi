@@ -47,8 +47,9 @@ export function intersectsBbox(bounds, bbox = TURKEY_BBOX) {
 
 export function buildCatalogueUrl(dataset, skip = 0) {
   const url = new URL(CATALOGUE_URL);
+  const turkeyPolygon = "POLYGON((25 35,45 35,45 43,25 43,25 35))";
   url.searchParams.set("$filter",
-    "Collection/Name eq 'CCM' and Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'datasetFull' and att/OData.CSC.StringAttribute/Value eq '" + dataset + "')");
+    "Collection/Name eq 'CCM' and OData.CSC.Intersects(area=geography'SRID=4326;" + turkeyPolygon + "') and Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'datasetFull' and att/OData.CSC.StringAttribute/Value eq '" + dataset + "')");
   url.searchParams.set("$select", "Id,Name,S3Path,Checksum,GeoFootprint,ContentLength,Online,PublicationDate");
   url.searchParams.set("$orderby", "Name");
   url.searchParams.set("$top", String(PAGE_SIZE));
