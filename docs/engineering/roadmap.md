@@ -16,10 +16,10 @@ The v1 engine is retained at `src/data/legacy/solarEngine.v1.ts`. The current ap
 
 ## Sprint 2 — Verified physical data
 
-- [ ] Select a documented solar-radiation dataset and record its temporal coverage, spatial resolution, variables, and licence.
-- [ ] Select a documented elevation model and derive slope from raster data.
-- [ ] Define a reproducible district sampling/aggregation method; do not use an unweighted centroid-only proxy where area-level data is available.
-- [ ] Add data provenance metadata and dataset versioning.
+- [x] Select PVGIS 5.3 MRcalc / SARAH-3 as the initial solar-climate reference; document PVGIS 6 as a separate future adapter.
+- [ ] Confirm Copernicus DEM tile availability/access for Türkiye; GLO-90 is the broad-access baseline candidate and GLO-30 requires access/coverage verification.
+- [x] Define provenance-aware solar/terrain/land-cover input contracts and district aggregation rules.
+- [x] Add a six-location PVGIS 5.3 smoke-test script and fixture-based response validation; live API execution remains pending.
 
 ## Sprint 3 — Physical PV model
 
