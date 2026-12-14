@@ -13,7 +13,7 @@ const DATASETS = [
   "COP-DEM_GLO-90-DTED",
 ];
 const TURKEY_BBOX = { west: 25.0, south: 35.0, east: 45.0, north: 43.0 };
-const PAGE_SIZE = 500;
+const PAGE_SIZE = 100;
 
 function flattenCoordinates(value, output = []) {
   if (!Array.isArray(value)) return output;
@@ -51,25 +51,21 @@ export function buildCatalogueUrl(dataset, skip = 0) {
   url.searchParams.set("$filter",
     "Collection/Name eq 'CCM' and OData.CSC.Intersects(area=geography'SRID=4326;" + turkeyPolygon + "') and Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'datasetFull' and att/OData.CSC.StringAttribute/Value eq '" + dataset + "')");
   url.searchParams.set("$select", "Id,Name,S3Path,Checksum,GeoFootprint,ContentLength,Online,PublicationDate");
-  url.searchParams.set("$orderby", "Name");
   url.searchParams.set("$top", String(PAGE_SIZE));
   if (skip > 0) url.searchParams.set("$skip", String(skip));
-  url.searchParams.set("$count", "true");
   return url;
 }
 
 export async function fetchDatasetProducts(dataset, fetchImpl = fetch) {
   const products = [];
-  let reportedCount = null;
   let nextUrl = buildCatalogueUrl(dataset);
   let pageCount = 0;
   while (nextUrl) {
-    const response = await fetchImpl(nextUrl, { signal: AbortSignal.timeout(30000) });
+    const response = await fetchImpl(nextUrl, { signal: AbortSignal.timeout(20000) });
     if (!response.ok) throw new Error("Catalogue HTTP " + response.status + " for " + dataset);
     const payload = await response.json();
     if (!Array.isArray(payload?.value)) throw new Error("Catalogue response does not contain a value array for " + dataset);
     products.push(...payload.value);
-    if (Number.isInteger(payload['@odata.count'])) reportedCount = payload['@odata.count'];
     pageCount += 1;
     if (payload["@odata.nextLink"]) nextUrl = new URL(payload["@odata.nextLink"]);
     else if (payload.value.length === PAGE_SIZE) {
@@ -81,7 +77,7 @@ export async function fetchDatasetProducts(dataset, fetchImpl = fetch) {
     if (pageCount > 100) throw new Error("Catalogue pagination safety limit exceeded for " + dataset);
   }
   const uniqueProducts = [...new Map(products.filter((item) => item?.Id).map((item) => [item.Id, item])).values()];
-  return { products: uniqueProducts, pageCount, reportedCount };
+  return { products: uniqueProducts, pageCount };
 }
 
 export function summarizeProducts(dataset, products) {
@@ -112,8 +108,8 @@ export function summarizeProducts(dataset, products) {
 async function main() {
   const datasets = [];
   for (const dataset of DATASETS) {
-    const { products, pageCount, reportedCount } = await fetchDatasetProducts(dataset);
-    datasets.push({ ...summarizeProducts(dataset, products), pageCount, catalogueReportedCount: reportedCount });
+    const { products, pageCount } = await fetchDatasetProducts(dataset);
+    datasets.push({ ...summarizeProducts(dataset, products), pageCount });
   }
   const report = {
     catalogue: CATALOGUE_URL,
