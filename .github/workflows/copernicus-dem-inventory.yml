@@ -1,4 +1,5 @@
 name: Copernicus DEM catalogue inventory
+# Counts distinct tile footprints separately from catalogue product records.
 
 on:
   push:
