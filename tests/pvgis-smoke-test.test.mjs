@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { buildPvgisUrl, validatePvgisResponse } from "../scripts/pvgis-smoke-test.mjs";
+import { buildPvgisUrl, compareDatabaseSummaries, summarizeMonthlyRows, validatePvgisResponse } from "../scripts/pvgis-smoke-test.mjs";
 
 const location = { id: "ankara", name: "Ankara", latitude: 39.9334, longitude: 32.8597 };
 const rows = Array.from({ length: 12 }, (_, index) => ({
@@ -15,6 +15,7 @@ describe("PVGIS response validation", () => {
     const url = buildPvgisUrl(location);
     expect(url.pathname).toBe("/api/v5_3/MRcalc");
     expect(url.searchParams.get("raddatabase")).toBe("PVGIS-SARAH3");
+    expect(buildPvgisUrl(location, "PVGIS-ERA5").searchParams.get("raddatabase")).toBe("PVGIS-ERA5");
     expect(url.searchParams.get("startyear")).toBe("2005");
     expect(url.searchParams.get("endyear")).toBe("2023");
     expect(url.searchParams.get("outputformat")).toBe("json");
@@ -40,5 +41,27 @@ describe("PVGIS response validation", () => {
     const result = validatePvgisResponse({ outputs: { monthly: broken } }, location);
     expect(result.valid).toBe(false);
     expect(result.errors.join(" ")).toContain("H(h)_m");
+  });
+});
+
+describe("PVGIS dataset comparison", () => {
+  test("aggregates monthly irradiation into complete annual totals", () => {
+    const multiYearRows = [
+      ...rows,
+      ...rows.map((row) => ({ ...row, year: 2021, "H(h)_m": row["H(h)_m"] + 10 })),
+    ];
+    const summary = summarizeMonthlyRows(multiYearRows);
+    expect(summary.completeYears).toBe(2);
+    expect(summary.annualGhiMeanKwhM2).toBe(786);
+    expect(summary.monthlyGhiClimatologyKwhM2[1]).toBe(55);
+  });
+
+  test("calculates ERA5 difference relative to SARAH-3", () => {
+    const result = compareDatabaseSummaries(
+      { annualGhiMeanKwhM2: 1500 },
+      { annualGhiMeanKwhM2: 1530 },
+    );
+    expect(result.annualGhiDifferenceKwhM2).toBe(30);
+    expect(result.annualGhiDifferencePercent).toBe(2);
   });
 });
