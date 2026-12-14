@@ -10,6 +10,10 @@ on:
       - ".github/workflows/copernicus-dem-inventory.yml"
   workflow_dispatch:
 
+concurrency:
+  group: copernicus-dem-catalogue-inventory-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
