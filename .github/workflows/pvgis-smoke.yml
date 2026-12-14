@@ -1,0 +1,32 @@
+name: PVGIS live smoke test
+
+on:
+  push:
+    branches: [feat/verified-geodata-contract]
+    paths:
+      - "scripts/pvgis-smoke-test.mjs"
+      - "package.json"
+      - ".github/workflows/pvgis-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pvgis-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Query representative locations
+        run: bun run pvgis:smoke | tee pvgis-smoke-report.json
+      - name: Upload live response summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pvgis-smoke-report
+          path: pvgis-smoke-report.json
+          if-no-files-found: ignore
+          retention-days: 14
