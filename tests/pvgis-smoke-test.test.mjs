@@ -36,6 +36,13 @@ describe("PVGIS response validation", () => {
     expect(result.errors.join(" ")).toContain("Missing calendar month 8");
   });
 
+  test("rejects duplicate year-month records", () => {
+    const duplicate = [...rows, { ...rows[0] }];
+    const result = validatePvgisResponse({ outputs: { monthly: duplicate } }, location);
+    expect(result.valid).toBe(false);
+    expect(result.errors.join(" ")).toContain("Duplicate monthly record 2020-1");
+  });
+
   test("rejects missing numeric radiation fields", () => {
     const broken = rows.map((row, index) => index === 0 ? { ...row, "H(h)_m": null } : row);
     const result = validatePvgisResponse({ outputs: { monthly: broken } }, location);
