@@ -52,7 +52,7 @@ describe("PVGIS dataset comparison", () => {
     ];
     const summary = summarizeMonthlyRows(multiYearRows);
     expect(summary.completeYears).toBe(2);
-    expect(summary.annualGhiMeanKwhM2).toBe(786);
+    expect(summary.annualGhiMeanKwhM2).toBe(726);
     expect(summary.monthlyGhiClimatologyKwhM2[1]).toBe(55);
   });
 
