@@ -1,0 +1,31 @@
+name: Copernicus DEM catalogue inventory
+
+on:
+  push:
+    branches: [feat/verified-geodata-contract]
+    paths:
+      - "scripts/copernicus-dem-inventory.mjs"
+      - "tests/copernicus-dem-inventory.test.mjs"
+      - "package.json"
+      - ".github/workflows/copernicus-dem-inventory.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dem-catalogue-inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Query Copernicus DEM catalogue metadata
+        run: bun run copernicus:dem-inventory | tee copernicus-dem-inventory.json
+      - name: Upload catalogue inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: copernicus-dem-catalogue-inventory
+          path: copernicus-dem-inventory.json
+          retention-days: 30
