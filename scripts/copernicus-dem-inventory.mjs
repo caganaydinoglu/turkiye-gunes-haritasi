@@ -7,10 +7,10 @@
 
 const CATALOGUE_URL = "https://catalogue.dataspace.copernicus.eu/odata/v1/Products";
 const DATASETS = [
-  "COP-DEM_GLO-30-DGED",
-  "COP-DEM_GLO-30-DTED",
-  "COP-DEM_GLO-90-DGED",
-  "COP-DEM_GLO-90-DTED",
+  { dataset: "COP-DEM_GLO-30-DGED", productType: "SAR_DGE_30_A4AD" },
+  { dataset: "COP-DEM_GLO-30-DTED", productType: "SAR_DTE_30_615C" },
+  { dataset: "COP-DEM_GLO-90-DGED", productType: "SAR_DGE_90_A407" },
+  { dataset: "COP-DEM_GLO-90-DTED", productType: "SAR_DTE_90_61F6" },
 ];
 const TURKEY_BBOX = { west: 25.0, south: 35.0, east: 45.0, north: 43.0 };
 const PAGE_SIZE = 100;
@@ -48,8 +48,12 @@ export function intersectsBbox(bounds, bbox = TURKEY_BBOX) {
 export function buildCatalogueUrl(dataset, skip = 0) {
   const url = new URL(CATALOGUE_URL);
   const turkeyPolygon = "POLYGON((25 35,45 35,45 43,25 43,25 35))";
+  const product = typeof dataset === "string"
+    ? DATASETS.find((item) => item.dataset === dataset)
+    : dataset;
+  if (!product) throw new Error("Unsupported Copernicus DEM dataset");
   url.searchParams.set("$filter",
-    "Collection/Name eq 'CCM' and OData.CSC.Intersects(area=geography'SRID=4326;" + turkeyPolygon + "') and Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'datasetFull' and att/OData.CSC.StringAttribute/Value eq '" + dataset + "')");
+    "Collection/Name eq 'CCM' and OData.CSC.Intersects(area=geography'SRID=4326;" + turkeyPolygon + "') and Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'productType' and att/OData.CSC.StringAttribute/Value eq '" + product.productType + "')");
   url.searchParams.set("$select", "Id,Name,S3Path,Checksum,GeoFootprint,ContentLength,Online,PublicationDate");
   url.searchParams.set("$top", String(PAGE_SIZE));
   if (skip > 0) url.searchParams.set("$skip", String(skip));
@@ -109,7 +113,7 @@ async function main() {
   const datasets = [];
   for (const dataset of DATASETS) {
     const { products, pageCount } = await fetchDatasetProducts(dataset);
-    datasets.push({ ...summarizeProducts(dataset, products), pageCount });
+    datasets.push({ ...summarizeProducts(dataset.dataset, products), productType: dataset.productType, pageCount });
   }
   const report = {
     catalogue: CATALOGUE_URL,
