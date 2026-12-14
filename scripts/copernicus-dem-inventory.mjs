@@ -100,11 +100,18 @@ export function summarizeProducts(dataset, products) {
     };
   });
   const matching = rows.filter((row) => row.intersectsTurkeyBbox);
+  const tileFootprints = [...new Map(matching
+    .filter((row) => row.footprintBounds)
+    .map((row) => [JSON.stringify(row.footprintBounds), row.footprintBounds])).values()]
+    .sort((a, b) => a.west - b.west || a.south - b.south);
   return {
     dataset,
     catalogueProductCount: rows.length,
-    turkeyBboxCandidateCount: matching.length,
+    turkeyBboxProductRecordCount: matching.length,
+    uniqueTurkeyBboxFootprintCount: tileFootprints.length,
+    duplicateFootprintRecordCount: matching.length - tileFootprints.length,
     missingFootprintCount: rows.filter((row) => !row.footprintBounds).length,
+    tileFootprints,
     candidates: matching,
   };
 }
