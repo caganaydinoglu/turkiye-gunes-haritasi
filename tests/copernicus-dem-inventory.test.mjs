@@ -7,6 +7,8 @@ describe("Copernicus DEM catalogue inventory", () => {
     expect(url.hostname).toBe("catalogue.dataspace.copernicus.eu");
     expect(url.searchParams.get("$filter")).toContain("Collection/Name eq 'CCM'");
     expect(url.searchParams.get("$filter")).toContain("COP-DEM_GLO-90-DTED");
+    expect(url.searchParams.get("$filter")).toContain("OData.CSC.Intersects");
+    expect(url.searchParams.get("$filter")).toContain("POLYGON((25 35,45 35,45 43,25 43,25 35))");
     expect(url.searchParams.get("$select")).toContain("GeoFootprint");
   });
 
