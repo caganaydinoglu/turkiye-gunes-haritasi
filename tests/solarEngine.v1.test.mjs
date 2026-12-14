@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { analyzeLocation as analyzeCurrent } from "./solarEngine.ts";
-import { analyzeLocation as analyzeV1 } from "./legacy/solarEngine.v1.ts";
+import { analyzeLocation as analyzeCurrent } from "../src/data/solarEngine.ts";
+import { analyzeLocation as analyzeV1 } from "../src/data/legacy/solarEngine.v1.ts";
 
 const locations = [
   { id: "06", name: "Ankara", provinceId: "06", provinceName: "Ankara", isDistrict: false, lon: 32.85, lat: 39.92 },
