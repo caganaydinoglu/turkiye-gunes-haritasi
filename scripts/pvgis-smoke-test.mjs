@@ -119,9 +119,9 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function fetchLocation(location, radiationDatabase) {
   const url = buildPvgisUrl(location, radiationDatabase);
   let lastError = "Unknown error";
-  for (let attempt = 0; attempt < 3; attempt += 1) {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(45000) });
+      const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
       const body = await response.text();
       if (!response.ok) {
         lastError = `HTTP ${response.status}: ${body.slice(0, 300)}`;
@@ -148,7 +148,7 @@ async function fetchLocation(location, radiationDatabase) {
     } catch (error) {
       lastError = error instanceof Error ? error.message : String(error);
     }
-    if (attempt < 2) await sleep(1500 * (attempt + 1));
+    if (attempt < 1) await sleep(1500);
   }
   return { status: "error", radiationDatabase, error: lastError };
 }
@@ -166,15 +166,22 @@ export function compareDatabaseSummaries(sarah, era5) {
 
 async function main() {
   const results = [];
-  for (const location of LOCATIONS) {
-    const sarah = await fetchLocation(location, "PVGIS-SARAH3");
-    await sleep(1200);
-    const era5 = await fetchLocation(location, "PVGIS-ERA5");
-    const comparison = sarah.status === "ok" && era5.status === "ok"
-      ? compareDatabaseSummaries(sarah, era5)
-      : { annualGhiDifferenceKwhM2: null, annualGhiDifferencePercent: null };
-    results.push({ ...location, sarah3: sarah, era5, comparison });
-    await sleep(1200);
+  // Two locations per batch limits load on the public API while avoiding a
+  // fully sequential 12-request run. Each location compares both databases in parallel.
+  for (let index = 0; index < LOCATIONS.length; index += 2) {
+    const batch = LOCATIONS.slice(index, index + 2);
+    const batchResults = await Promise.all(batch.map(async (location) => {
+      const [sarah, era5] = await Promise.all([
+        fetchLocation(location, "PVGIS-SARAH3"),
+        fetchLocation(location, "PVGIS-ERA5"),
+      ]);
+      const comparison = sarah.status === "ok" && era5.status === "ok"
+        ? compareDatabaseSummaries(sarah, era5)
+        : { annualGhiDifferenceKwhM2: null, annualGhiDifferencePercent: null };
+      return { ...location, sarah3: sarah, era5, comparison };
+    }));
+    results.push(...batchResults);
+    if (index + 2 < LOCATIONS.length) await sleep(1200);
   }
   const report = {
     api: API_URL,
