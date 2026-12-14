@@ -63,6 +63,7 @@ Every derived dataset must carry:
 - Copernicus Data Space, Copernicus DEM: https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM
 - Copernicus Data Space DEM documentation: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM.html
 - Copernicus Data Space OData API: https://documentation.dataspace.copernicus.eu/APIs/OData.html
+- Copernicus Contributing Missions DEM catalogue attributes and product types: https://documentation.v1.dataspace.copernicus.eu/Data/Others/CCM.html
 - Copernicus Data Space bulk-download FAQ: https://documentation.dataspace.copernicus.eu/FAQ.html
 - Copernicus Contributing Missions product types: https://documentation.dataspace.copernicus.eu/Data/Others/CCM.html
 - Copernicus Land Monitoring Service, CLC 2018: https://land.copernicus.eu/en/products/corine-land-cover/clc2018
