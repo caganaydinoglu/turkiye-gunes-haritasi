@@ -56,7 +56,7 @@ export function validatePvgisResponse(payload, location) {
     }
     months.add(row.month);
     for (const field of ["H(h)_m", "Kd", "T2m"]) {
-      if (!Number.isFinite(Number(row[field]))) {
+      if (typeof row[field] !== "number" || !Number.isFinite(row[field])) {
         errors.push(`A monthly row is missing numeric field ${field}`);
         break;
       }
