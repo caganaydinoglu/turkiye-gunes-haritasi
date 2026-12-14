@@ -27,7 +27,7 @@ Copernicus DEM is a **Digital Surface Model (DSM)**, not a bare-earth Digital Te
 
 For the initial reproducible nationwide baseline, prefer GLO-90 where access and tiles are verified. GLO-30 can be used where its public release and access eligibility are confirmed; do not silently fill missing GLO-30 areas with GLO-90 while labelling the result uniformly 30 m. Record the actual product, resolution, tile identifier, release, nodata handling and source date per raster.
 
-Copernicus Data Space documentation describes GLO-90 as freely accessible to the general public and GLO-30 access as subject to registration/eligibility conditions in some delivery channels. Verify the selected download route and licence terms before redistribution. Preserve the required source attribution when distributing derived GLO-30 products.
+Copernicus Data Space states that registered users from the general public can view and download both GLO-90 and GLO-30 instances, subject to the applicable ESA User License and Mission Specific Annex. Full-dataset downloads are supported through S3-compatible object storage; filtered/programmatic downloads are supported through the OData catalogue and download APIs. A catalogue query is not itself a data download: product IDs, access authorization, file nodes, download completion and checksums must be recorded. Verify the selected route and licence terms before redistribution, and preserve required source attribution.
 
 Slope is derived from the DEM/DSM using a documented algorithm, horizontal/vertical units, projected CRS, neighbourhood method and edge/nodata policy. A DSM-derived slope is a surface slope and may be affected by buildings/vegetation.
 
@@ -62,4 +62,6 @@ Every derived dataset must carry:
 - PVGIS API release notes: https://photovoltaic-geographic-information-system.ec.europa.eu/api/release-notes
 - Copernicus Data Space, Copernicus DEM: https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM
 - Copernicus Data Space DEM documentation: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM.html
+- Copernicus Data Space OData API: https://documentation.dataspace.copernicus.eu/APIs/OData.html
+- Copernicus Data Space bulk-download FAQ: https://documentation.dataspace.copernicus.eu/FAQ.html
 - Copernicus Land Monitoring Service, CLC 2018: https://land.copernicus.eu/en/products/corine-land-cover/clc2018
