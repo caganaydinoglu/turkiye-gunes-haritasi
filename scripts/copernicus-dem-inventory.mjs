@@ -122,7 +122,7 @@ async function main() {
     downloadsPerformed: false,
     datasets,
   };
-  process.stdout.write(JSON.stringify(report, null, 2) + "\\n");
+  process.stdout.write(JSON.stringify(report, null, 2) + "\n");
   if (datasets.every((dataset) => dataset.catalogueProductCount === 0)) process.exitCode = 1;
 }
 
