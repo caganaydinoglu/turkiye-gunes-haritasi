@@ -57,16 +57,9 @@ export function buildCatalogueUrl(dataset, skip = 0) {
   return url;
 }
 
-async function fetchPage(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(30000) });
-  if (!response.ok) throw new Error("Catalogue HTTP " + response.status + ": " + (await response.text()).slice(0, 300));
-  const payload = await response.json();
-  if (!Array.isArray(payload?.value)) throw new Error("Catalogue response does not contain a value array");
-  return payload;
-}
-
 export async function fetchDatasetProducts(dataset, fetchImpl = fetch) {
   const products = [];
+  let reportedCount = null;
   let nextUrl = buildCatalogueUrl(dataset);
   let pageCount = 0;
   while (nextUrl) {
@@ -75,6 +68,7 @@ export async function fetchDatasetProducts(dataset, fetchImpl = fetch) {
     const payload = await response.json();
     if (!Array.isArray(payload?.value)) throw new Error("Catalogue response does not contain a value array for " + dataset);
     products.push(...payload.value);
+    if (Number.isInteger(payload['@odata.count'])) reportedCount = payload['@odata.count'];
     pageCount += 1;
     if (payload["@odata.nextLink"]) nextUrl = new URL(payload["@odata.nextLink"]);
     else if (payload.value.length === PAGE_SIZE) {
@@ -85,7 +79,8 @@ export async function fetchDatasetProducts(dataset, fetchImpl = fetch) {
     } else nextUrl = null;
     if (pageCount > 100) throw new Error("Catalogue pagination safety limit exceeded for " + dataset);
   }
-  return { products, pageCount };
+  const uniqueProducts = [...new Map(products.filter((item) => item?.Id).map((item) => [item.Id, item])).values()];
+  return { products: uniqueProducts, pageCount, reportedCount };
 }
 
 export function summarizeProducts(dataset, products) {
@@ -116,8 +111,8 @@ export function summarizeProducts(dataset, products) {
 async function main() {
   const datasets = [];
   for (const dataset of DATASETS) {
-    const { products, pageCount } = await fetchDatasetProducts(dataset);
-    datasets.push({ ...summarizeProducts(dataset, products), pageCount });
+    const { products, pageCount, reportedCount } = await fetchDatasetProducts(dataset);
+    datasets.push({ ...summarizeProducts(dataset, products), pageCount, catalogueReportedCount: reportedCount });
   }
   const report = {
     catalogue: CATALOGUE_URL,
