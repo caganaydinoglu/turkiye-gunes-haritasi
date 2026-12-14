@@ -1,8 +1,8 @@
 #!/usr/bin/env bun
 /**
- * PVGIS 5.3 smoke test for representative locations in Türkiye.
- * Run with: bun run scripts/pvgis-smoke-test.mjs
- * This validates API reachability and response shape; it does not download a national dataset.
+ * Compare PVGIS 5.3 monthly radiation from SARAH-3 and ERA5 at representative
+ * Turkish locations. This is a point-sample comparison, not a national dataset.
+ * Run with: bun run pvgis:smoke
  */
 
 export const LOCATIONS = [
@@ -14,18 +14,19 @@ export const LOCATIONS = [
   { id: "sanliurfa", name: "Şanlıurfa", latitude: 37.1674, longitude: 38.7955 },
 ];
 
+export const RADIATION_DATABASES = ["PVGIS-SARAH3", "PVGIS-ERA5"];
 const API_URL = "https://re.jrc.ec.europa.eu/api/v5_3/MRcalc";
 const START_YEAR = 2005;
 const END_YEAR = 2023;
 
-export function buildPvgisUrl(location) {
+export function buildPvgisUrl(location, radiationDatabase = "PVGIS-SARAH3") {
   const url = new URL(API_URL);
   const params = {
     lat: location.latitude,
     lon: location.longitude,
     startyear: START_YEAR,
     endyear: END_YEAR,
-    raddatabase: "PVGIS-SARAH3",
+    raddatabase: radiationDatabase,
     horirrad: 1,
     d2g: 1,
     avtemp: 1,
@@ -45,6 +46,7 @@ export function validatePvgisResponse(payload, location) {
   if (rows.length < 12) errors.push(`Expected at least 12 monthly records; received ${rows.length}`);
 
   const months = new Set();
+  const yearMonths = new Set();
   for (const row of rows) {
     if (!Number.isInteger(row?.year) || row.year < START_YEAR || row.year > END_YEAR) {
       errors.push("A monthly row has a missing or out-of-range year");
@@ -54,6 +56,9 @@ export function validatePvgisResponse(payload, location) {
       errors.push("A monthly row has an invalid month");
       break;
     }
+    const yearMonth = `${row.year}-${row.month}`;
+    if (yearMonths.has(yearMonth)) errors.push(`Duplicate monthly record ${yearMonth}`);
+    yearMonths.add(yearMonth);
     months.add(row.month);
     for (const field of ["H(h)_m", "Kd", "T2m"]) {
       if (typeof row[field] !== "number" || !Number.isFinite(row[field])) {
@@ -79,10 +84,40 @@ export function validatePvgisResponse(payload, location) {
   return { valid: errors.length === 0, errors, rowCount: rows.length };
 }
 
+export function summarizeMonthlyRows(rows) {
+  const annualTotals = new Map();
+  const monthlyValues = new Map(Array.from({ length: 12 }, (_, i) => [i + 1, []]));
+  for (const row of rows) {
+    const yearValues = annualTotals.get(row.year) ?? [];
+    yearValues.push(row["H(h)_m"]);
+    annualTotals.set(row.year, yearValues);
+    monthlyValues.get(row.month).push(row["H(h)_m"]);
+  }
+
+  const completeAnnualTotals = [...annualTotals.values()]
+    .filter((values) => values.length === 12)
+    .map((values) => values.reduce((sum, value) => sum + value, 0));
+  const annualGhiMean = completeAnnualTotals.length
+    ? completeAnnualTotals.reduce((sum, value) => sum + value, 0) / completeAnnualTotals.length
+    : null;
+  const monthlyGhiClimatology = Object.fromEntries(
+    [...monthlyValues.entries()].map(([month, values]) => [
+      month,
+      values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null,
+    ]),
+  );
+
+  return {
+    annualGhiMeanKwhM2: annualGhiMean,
+    completeYears: completeAnnualTotals.length,
+    monthlyGhiClimatologyKwhM2: monthlyGhiClimatology,
+  };
+}
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function fetchLocation(location) {
-  const url = buildPvgisUrl(location);
+async function fetchLocation(location, radiationDatabase) {
+  const url = buildPvgisUrl(location, radiationDatabase);
   let lastError = "Unknown error";
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
@@ -101,13 +136,13 @@ async function fetchLocation(location) {
         const validation = validatePvgisResponse(payload, location);
         if (!validation.valid) throw new Error(validation.errors.join("; "));
         return {
-          id: location.id,
-          name: location.name,
           status: "ok",
+          radiationDatabase,
           rowCount: validation.rowCount,
           firstYear: Math.min(...payload.outputs.monthly.map((row) => row.year)),
           lastYear: Math.max(...payload.outputs.monthly.map((row) => row.year)),
-          sourceDatabase: payload.inputs?.meteo_data?.radiation_db ?? "see raw PVGIS response",
+          sourceDatabase: payload.inputs?.meteo_data?.radiation_db ?? radiationDatabase,
+          ...summarizeMonthlyRows(payload.outputs.monthly),
         };
       }
     } catch (error) {
@@ -115,24 +150,41 @@ async function fetchLocation(location) {
     }
     if (attempt < 2) await sleep(1500 * (attempt + 1));
   }
-  return { id: location.id, name: location.name, status: "error", error: lastError };
+  return { status: "error", radiationDatabase, error: lastError };
+}
+
+export function compareDatabaseSummaries(sarah, era5) {
+  if (!Number.isFinite(sarah?.annualGhiMeanKwhM2) || !Number.isFinite(era5?.annualGhiMeanKwhM2) || sarah.annualGhiMeanKwhM2 === 0) {
+    return { annualGhiDifferenceKwhM2: null, annualGhiDifferencePercent: null };
+  }
+  const difference = era5.annualGhiMeanKwhM2 - sarah.annualGhiMeanKwhM2;
+  return {
+    annualGhiDifferenceKwhM2: difference,
+    annualGhiDifferencePercent: (difference / sarah.annualGhiMeanKwhM2) * 100,
+  };
 }
 
 async function main() {
   const results = [];
   for (const location of LOCATIONS) {
-    results.push(await fetchLocation(location));
+    const sarah = await fetchLocation(location, "PVGIS-SARAH3");
+    await sleep(1200);
+    const era5 = await fetchLocation(location, "PVGIS-ERA5");
+    const comparison = sarah.status === "ok" && era5.status === "ok"
+      ? compareDatabaseSummaries(sarah, era5)
+      : { annualGhiDifferenceKwhM2: null, annualGhiDifferencePercent: null };
+    results.push({ ...location, sarah3: sarah, era5, comparison });
     await sleep(1200);
   }
   const report = {
     api: API_URL,
-    radiationDatabase: "PVGIS-SARAH3",
     period: { startYear: START_YEAR, endYear: END_YEAR },
+    units: { annualGhiMeanKwhM2: "kWh/m²/year", monthlyGhiClimatologyKwhM2: "kWh/m²/month" },
     checkedAt: new Date().toISOString(),
     results,
   };
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
-  if (results.some((result) => result.status !== "ok")) process.exitCode = 1;
+  if (results.some((result) => result.sarah3.status !== "ok" || result.era5.status !== "ok")) process.exitCode = 1;
 }
 
 if (import.meta.main) await main();
