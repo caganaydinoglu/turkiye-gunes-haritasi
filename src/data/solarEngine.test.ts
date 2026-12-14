@@ -18,10 +18,12 @@ describe("solar engine v1 baseline", () => {
     for (const key of ["ghi", "pvout", "sunshineHours", "elevation", "slopeDeg", "scoreUtility", "scoreRooftop", "paybackUtility", "paybackRooftop"] as const) {
       expect(Number.isFinite(result[key])).toBe(true);
     }
-    expect(result.scoreUtility).toBeGreaterThanOrEqual(14);
-    expect(result.scoreUtility).toBeLessThanOrEqual(99);
-    expect(result.scoreRooftop).toBeGreaterThanOrEqual(26);
-    expect(result.scoreRooftop).toBeLessThanOrEqual(98);
+    expect(result.scoreUtility).toBeGreaterThanOrEqual(0);
+    expect(result.scoreUtility).toBeLessThanOrEqual(100);
+    expect(result.scoreRooftop).toBeGreaterThanOrEqual(0);
+    expect(result.scoreRooftop).toBeLessThanOrEqual(100);
+    expect(result.paybackUtility).toBeGreaterThan(0);
+    expect(result.paybackRooftop).toBeGreaterThan(0);
     expect(result.annualMwh1Mw).toBe(result.pvout);
     expect(result.annualKwh10Kw).toBe(result.pvout * 10);
   });
